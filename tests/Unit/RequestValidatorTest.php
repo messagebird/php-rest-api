@@ -137,6 +137,45 @@ class RequestValidatorTest extends TestCase
         $this->assertNotEmpty($decoded);
     }
 
+    public function testValidateRequestFromGlobals(): void
+    {
+        $serverBackup = $_SERVER;
+        $_SERVER['HTTPS'] = 'on';
+        $_SERVER['HTTP_HOST'] = 'example.com';
+        $_SERVER['REQUEST_URI'] = '/';
+        // PHP exposes the "MessageBird-Signature-JWT" request header with the standard CGI naming
+        $_SERVER['HTTP_MESSAGEBIRD_SIGNATURE_JWT'] = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJNZXNzYWdlQmlyZCIsIm5iZiI6MTYyNTQ3OTIwMCwiZXhwIjoxNjI1NDc5MjYwLCJqdGkiOiI1OWEyNDRkYy1lOWFkLTRlMjMtOTc3OC0zNzFmYWEyMzhmNzIiLCJ1cmxfaGFzaCI6IjBmMTE1ZGIwNjJiN2MwZGQwMzBiMTY4NzhjOTlkZWE1YzM1NGI0OWRjMzdiMzhlYjg4NDYxNzljNzc4M2U5ZDcifQ.6Fp0rVOsRr1fj9S2GidXAfkmPVofKr8_RTffC6G6r2E';
+        JWT::$timestamp = (new DateTime('2021-07-05T12:00:00+02:00'))->getTimestamp();
+
+        try {
+            $requestValidator = new RequestValidator('36efdd1aace2e26cd490f0d951138253bef2f7c6d34d18981da781555cc4cebb');
+            $decoded = $requestValidator->validateRequestFromGlobals();
+        } finally {
+            $_SERVER = $serverBackup;
+            JWT::$timestamp = null;
+        }
+
+        $this->assertSame('MessageBird', $decoded->iss);
+    }
+
+    public function testValidateRequestFromGlobalsMissingSignature(): void
+    {
+        $serverBackup = $_SERVER;
+        $_SERVER['HTTPS'] = 'on';
+        $_SERVER['HTTP_HOST'] = 'example.com';
+        $_SERVER['REQUEST_URI'] = '/';
+        unset($_SERVER['HTTP_MESSAGEBIRD_SIGNATURE_JWT'], $_SERVER['MessageBird-Signature-JWT']);
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Signature cannot be empty.');
+
+        try {
+            (new RequestValidator('random-secret'))->validateRequestFromGlobals();
+        } finally {
+            $_SERVER = $serverBackup;
+        }
+    }
+
     public function loadFromArrayDataProvider()
     {
         $file = dirname(__FILE__) . '/Data/webhooksignature.json';
