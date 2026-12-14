@@ -1,5 +1,10 @@
-MessageBird's REST API for PHP
-===============================
+MessageBird REST API for PHP (legacy)
+=====================================
+
+> **Starting a new project?** Use [`messagebird/sdk`](https://packagist.org/packages/messagebird/sdk), Bird's official PHP SDK for email, SMS and WhatsApp: `composer require messagebird/sdk` · [Quickstart](https://bird.com/docs/get-started/quickstarts/php/email) · [Docs](https://bird.com/docs/sdks/php)
+>
+> **Already using MessageBird?** This package keeps working with the MessageBird REST API (`rest.messagebird.com`) and your existing access keys. Keys don't carry over: Bird API keys (`bk_…`, `bm_…`) work only with `messagebird/sdk`.
+
 This repository contains the open source PHP client for MessageBird's REST API. Documentation can be found at: https://developers.messagebird.com/
 
 [![Build Status](https://github.com/messagebird/php-rest-api/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/messagebird/php-rest-api/actions/workflows/tests.yml?query=branch%3Amaster)
